@@ -1,56 +1,84 @@
-# R7 - Routed Neural Networks 🧠
-A PyTorch implementation of **Routed Neural Networks**, where a routing mechanism selectively activates neurons based on learned importance. The model dynamically routes information through the network using attention-based gating.
+# R7 – Routed Neural Networks 🧠
+
+A brain-inspired routed neural network (R7) implemented in PyTorch, where a dynamic routing mechanism selectively activates neurons based on input patterns. The architecture mimics how the brain routes information efficiently, focusing only on relevant neurons for each input.
 
 ## 🎯 Project Overview
-This project implements R7 (Routed-7), a neural network architecture that uses a routing mechanism to selectively activate neurons. Instead of processing all neurons in a layer, the network learns to route information through the most relevant neurons for each input.
+
+R7 (Routed-7) selectively routes information through neurons instead of processing all of them. The routing is learned during training, giving the network efficient computation and interpretable activations.
 
 ## ✨ Features
-- **Selective Neuron Routing**: Dynamic neuron activation based on input
-- **Attention-based Gating**: Learns which neurons are important for each sample
-- **Multi-dataset Support**: Trained and tested on FashionMNIST and MNIST
-- **Efficient Architecture**: Reduces computational overhead by selective activation
-- **Visualization**: Includes routing pattern analysis and performance metrics
+
+- **Brain-inspired Routing**: Dynamic neuron activation based on input.
+- **Neuron-level Attention**: Learn which neurons are most important for each sample.
+- **Multi-dataset Support**: Train and test on MNIST and FashionMNIST.
+- **Efficient Computation**: Processes only a subset of neurons per input.
+- **Visualization**: Inspect neuron activation patterns across classes and datasets.
 
 ## 🏗️ Architecture
-The R7 network consists of:
-- Input layer: 784 features (28x28 images flattened)
-- Hidden layer: 128 neurons with routing mechanism
-- Output layer: 10 classes
-- Routing gates: Learnable parameters that determine neuron importance
+
+- **Input**: 784 features (28×28 flattened images)
+- **Neuron Decider**: Learns which neurons to activate (top-k selection)
+- **Head**: Conv layers + fully connected layers to generate features
+- **Neural Web**: Multiple neuron modules, each a small feedforward block
+- **Projector**: Maps neuron outputs to final class logits
+
+Each input activates only a small subset of neurons, dynamically adapting the computation path, inspired by selective routing in the brain.
 
 ## 🚀 Setup
+
 ### Prerequisites
+
 ```bash
-pip install torch torchvision numpy matplotlib
+pip install torch torchvision numpy matplotlib seaborn tqdm
 ```
 
 ### Installation
+
 ```bash
 git clone https://github.com/Nakshatra1729yuvi/R7.git
 cd R7
 ```
 
 ## 💻 Usage
+
 Open and run the Jupyter notebook:
+
 ```bash
 jupyter notebook R7.ipynb
 ```
 
-The notebook contains:
-1. Model architecture definition
-2. Training loop with routing mechanism
-3. Evaluation on FashionMNIST and MNIST
-4. Visualization of routing patterns
-5. Performance analysis
+Notebook contents:
+
+- Model definition and neuron routing mechanism
+- Training loop on MNIST and FashionMNIST
+- Evaluation and accuracy metrics
+- Neuron activation visualization
 
 ## 📊 Results
-The model demonstrates:
-- Effective learning on both FashionMNIST and MNIST datasets
-- Dynamic routing patterns that adapt to different input types
-- Competitive accuracy while maintaining efficient computation
-- Clear visualization of which neurons are activated for different classes
+
+Example accuracies after training:
+
+- **MNIST**: 98.29%
+- **FashionMNIST**: 89.76%
+
+The model shows adaptive neuron activation depending on input type, visualized via neuron activation heatmaps.
+
+## 🔄 Comparison: R7 vs Mixture of Experts (MoE)
+
+| Aspect | R7 (Routed Neural Network) | Mixture of Experts (MoE) |
+|--------|---------------------------|---------------------------|
+| **Routing Level** | Individual neurons | Entire expert sub-networks |
+| **Granularity** | Fine-grained, neuron-level | Coarse, expert-level |
+| **Routing Decision** | Top-k neurons per input | Top-k experts per input |
+| **Architecture Philosophy** | Single network with dynamic activation | Parallel specialized experts |
+| **Computation Pattern** | Sparse activation within layer | Input passed through selected experts only |
+| **Interpretability** | Visualize which neurons activate | Understand expert allocation across datasets |
+| **Brain-Inspired** | Yes, selective routing like neuronal activation | Not directly brain-inspired |
+
+**Intuition**: R7 is like a brain selectively lighting up certain neurons to process only relevant information, while MoE is like consulting specialists to handle different aspects of a problem.
 
 ## 📁 Repository Structure
+
 ```
 R7/
 ├── R7.ipynb          # Main implementation notebook
@@ -59,44 +87,15 @@ R7/
 ```
 
 ## 🔬 Key Concepts
-**Routing Mechanism**: Unlike traditional neural networks where all neurons process every input, R7 uses learned gates to selectively activate neurons, making the network more efficient and interpretable.
 
-**Gating Function**: Each neuron has an associated gate value (0 to 1) that determines its contribution to the output, learned during training.
-
-## 🔄 R7 vs. Mixture of Experts (MoE)
-
-While both R7 and Mixture of Experts (MoE) use routing mechanisms, they differ significantly in their approach and implementation:
-
-| Aspect | R7 (Routed Neural Networks) | Mixture of Experts (MoE) |
-|--------|----------------------------|---------------------------|
-| **Routing Mechanism** | Attention-based gating at the neuron level | Router network selects entire expert networks |
-| **Selection Granularity** | Individual neurons within a layer | Complete sub-networks (experts) |
-| **Gating Logic** | Continuous gate values (0-1) for soft routing | Typically top-k discrete selection of experts |
-| **Architecture Scope** | Single unified network with selective activation | Multiple parallel expert networks |
-| **Routing Decision** | Per-neuron importance scores | Per-expert assignment |
-| **Usage in Model** | Applied within standard layers | Replaces entire layers with expert ensembles |
-| **Adaptability** | Fine-grained control over individual neuron contributions | Coarse-grained switching between specialized sub-models |
-| **Computational Pattern** | Weighted combination of all neurons (sparse activation) | Processes input through selected experts only |
-| **Training Focus** | Learn neuron-level importance gates | Learn expert specialization and router decisions |
-| **Interpretability** | Visualize which neurons activate for each input | Understand which experts handle different input types |
-
-### Key Differences Summary:
-
-1. **Granularity**: R7 operates at the neuron level, while MoE operates at the expert (sub-network) level.
-
-2. **Routing Strategy**: R7 uses soft, continuous gating that can partially activate neurons, whereas MoE typically uses hard selection (top-k) of discrete experts.
-
-3. **Architecture Philosophy**: R7 maintains a single coherent network with dynamic neuron activation, while MoE maintains multiple specialized networks that are conditionally activated.
-
-4. **Scalability**: MoE can scale to very large models by adding more experts, while R7 focuses on efficient use of neurons within existing layers.
-
-5. **Sparsity Implementation**: R7 achieves sparsity through gating within layers, MoE achieves it through expert selection across parallel networks.
+- **Routing Mechanism**: Input-dependent neuron activation reduces unnecessary computation.
+- **Neuron Decider**: Assigns importance scores per neuron and selects top-k.
+- **Projector**: Aggregates activated neuron outputs to final prediction.
 
 ## 📝 License
-This project is available under the license specified in the LICENSE file.
+
+Refer to LICENSE file.
 
 ## 👤 Author
-**Nakshatra1729yuvi**
 
----
-⭐ If you find this project interesting, please consider giving it a star!
+**Nakshatra1729yuvi**
